@@ -233,14 +233,6 @@ class FileListParser(MetadataParser[FileList]):
                         message=f"Invalid file path {path!r}: {detail}.",
                     )
                 )
-            elif path.endswith("/"):
-                self._parse_issues.append(
-                    ValidationError(
-                        severity=Severity.ERROR,
-                        location_description=f"In file list {self._file_list_id}, row {row_number}, column {column_name}",
-                        message=f"Invalid file path {path!r}: the file path must not be a directory.",
-                    )
-                )
 
     def _validate_file_path_containment(
         self, data: pd.DataFrame, columns: dict[str, ro_crate_models.Column]

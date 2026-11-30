@@ -1000,6 +1000,31 @@ def test_profile_preserves_base_findings(typical_profile_crate):
         assert all(issue in result["issues"][severity] for issue in issues)
 
 
+def test_directory_path_is_only_rejected_by_submission_profile(typical_profile_crate):
+    from bia_ro_crate.validator import bia_roc_validation
+
+    crate, _, _ = typical_profile_crate
+    path = crate / "file_list.tsv"
+    lines = path.read_text().splitlines()
+    row = lines[1].split("\t")
+    row[0] += "/"
+    lines[1] = "\t".join(row)
+    path.write_text("\n".join(lines) + "\n")
+
+    base_report = bia_roc_validation(crate, "report")
+    profile_report = bia_roc_validation(crate, "report", profile="bia-submission-v0")
+
+    assert not base_report["issues"]["ERROR"]
+    directory_errors = [
+        issue
+        for issue in profile_report["issues"]["ERROR"]
+        if "file path must not be a directory" in issue["message"]
+    ]
+    assert len(directory_errors) == 1
+    assert repr(row[0]) in directory_errors[0]["message"]
+    assert "row 2, column path_to_file" in directory_errors[0]["location_description"]
+
+
 def test_source_reference_wrong_type_fails_base_and_profile(typical_profile_crate):
     from bia_ro_crate.validator import bia_roc_validation
 

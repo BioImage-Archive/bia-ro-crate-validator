@@ -25,7 +25,6 @@ def file_path_issues():
     [
         (7, "file+2.tiff", "unsupported character(s): '+'"),
         (8, "a@b[1]\\file", "unsupported character(s): '@', '[', ']', '\\\\'"),
-        (9, "folder/", "the file path must not be a directory"),
         (10, "../1.tiff", "path resolves outside the RO-Crate directory"),
         (11, "", "the path must not be empty"),
         (12, "café", "unsupported character(s): 'é'"),
@@ -45,11 +44,11 @@ def test_invalid_file_paths_are_reported(file_path_issues, row, path, detail):
 
 def test_valid_paths_have_no_errors(file_path_issues):
     # Includes numeric-looking paths, an in-root traversal and a valid row after errors.
-    assert len(file_path_issues) == 7
+    assert len(file_path_issues) == 6
     assert all(
         not issue.location_description.endswith(f"row {row}, column file_path")
         for issue in file_path_issues
-        for row in (2, 3, 4, 5, 6, 14)
+        for row in (2, 3, 4, 5, 6, 9, 14)
     )
 
 
