@@ -29,8 +29,7 @@ def file_path_issues():
         (10, "../1.tiff", "path resolves outside the RO-Crate directory"),
         (11, "", "the path must not be empty"),
         (12, "café", "unsupported character(s): 'é'"),
-        (13, "file\nname", r"unsupported character(s): '\n'"),
-        (14, "bad~|~file", "unsupported character(s): '~', '|'"),
+        (13, "bad~|~file", "unsupported character(s): '~', '|'"),
     ],
 )
 def test_invalid_file_paths_are_reported(file_path_issues, row, path, detail):
@@ -46,11 +45,31 @@ def test_invalid_file_paths_are_reported(file_path_issues, row, path, detail):
 
 def test_valid_paths_have_no_errors(file_path_issues):
     # Includes numeric-looking paths, an in-root traversal and a valid row after errors.
-    assert len(file_path_issues) == 8
+    assert len(file_path_issues) == 7
     assert all(
         not issue.location_description.endswith(f"row {row}, column file_path")
         for issue in file_path_issues
-        for row in (2, 3, 4, 5, 6, 15)
+        for row in (2, 3, 4, 5, 6, 14)
+    )
+
+
+@pytest.mark.parametrize(
+    "path, invalid_characters",
+    [("file\nname", ("\n",)), ("file\r\nname", ("\r", "\n"))],
+)
+def test_newline_characters_are_reported(path, invalid_characters):
+    parser = TSVMetadataParser.__new__(TSVMetadataParser)
+    parser._file_path_column_id = "path"
+    parser._file_list_id = "file_list.tsv"
+    parser._parse_issues = []
+    columns = {"path": SimpleNamespace(columnName="file_path")}
+
+    parser._validate_file_path_characters(pd.DataFrame({"file_path": [path]}), columns)
+
+    assert len(parser.issues) == 1
+    assert repr(path) in parser.issues[0].message
+    assert (
+        ", ".join(repr(char) for char in invalid_characters) in parser.issues[0].message
     )
 
 
