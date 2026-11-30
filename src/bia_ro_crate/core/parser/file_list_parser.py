@@ -246,7 +246,10 @@ class FileListParser(MetadataParser[FileList]):
         self, data: pd.DataFrame, columns: dict[str, ro_crate_models.Column]
     ) -> None:
         column_name = columns[self._file_path_column_id].columnName
-        root = posixpath.abspath(str(self._ro_crate_root))
+        root = self._ro_crate_root.absolute().as_posix()
+        if not root.startswith("/"):
+            root = "/" + root
+        root = posixpath.normpath(root)
         for row_number, path in enumerate(data[column_name], start=2):
             detail = None
             if not isinstance(path, str):
@@ -254,7 +257,7 @@ class FileListParser(MetadataParser[FileList]):
             elif not path:
                 detail = "the path must not be empty"
             else:
-                resolved_path = posixpath.abspath(posixpath.join(root, path))
+                resolved_path = posixpath.normpath(posixpath.join(root, path))
                 if posixpath.commonpath((root, resolved_path)) != root:
                     detail = "path resolves outside the RO-Crate directory"
             if detail:

@@ -1,0 +1,16 @@
+file_path	dataset
+folder/image 01.tiff	#dataset
+a!*(1)-_.txt	#dataset
+001	#dataset
+NA	#dataset
+folder/../file.tif	#dataset
+file+2.tiff	#dataset
+a@b[1]\file	#dataset
+folder/	#dataset
+../1.tiff	#dataset
+	#dataset
+café	#dataset
+"file
+name"	#dataset
+bad~|~file	#dataset
+inside.tif	#dataset
