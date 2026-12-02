@@ -1,3 +1,46 @@
+## 0.4.0 (2026-12-02)
+
+### BREAKING CHANGE
+
+- Missing-property failures now use aggregate
+OntologyValidationError(ValueError) instead of KeyError. is_valid() no longer
+hides unexpected inspection errors and rejects unsupported inspected
+constructs rather than treating them as compatible.
+- ContextTerm is immutable. Conflicting context definitions,
+reserved keyword definitions and unrepresentable parser settings now raise
+errors instead of silently changing or discarding their meaning.
+- Study.datePublished now validates as datetime.date instead
+of arbitrary text. The BIA context maps abstract to DCMI rather than
+Schema.org; existing crates using the base mapping must refresh their context.
+
+### Feat
+
+- **models**: add study dates and protocol abstracts (#19)
+- **models**: add study dates and protocol abstracts
+- **validator**: add the optional `bia-submission-v0` profile on top of base validation, for validating BSS submission metadata and file lists. Base validation remains the default when no profile is selected. (#24)
+- **validator**: reject empty file paths and paths containing unsupported characters. The `bia-submission-v0` profile also rejects folder paths in file lists. (#25)
+
+### Fix
+
+- **jsonld**: preserve context semantics (#20)
+- **jsonld**: reject lossy prefix definitions and remapping bypasses
+- **jsonld**: omit excluded fields from generated contexts
+- **linked-data**: report ontology compatibility across model declarations
+- **jsonld**: preserve immutable term and context semantics
+- **ontology**: clarify inputs and require both Java reports
+- **ontology**: complete BIA namespace declarations (#18)
+- **ontology**: align namespace with retained ontology terms
+- **ontology**: complete BIA namespace declarations
+- **models**: use schema.org abstracts without context remapping
+- **ontology**: correct vocabulary and literal identifier axioms
+
+### Refactor
+
+- **linked-data**: retain existing ontology declaration validation
+- **linked-data**: remove redundant validation bookkeeping
+- **bia_ontology.ttl**: Removed unused properties (#22)
+- **bia_ontology.ttl**: Removed unused properties
+
 ## 0.3.1 (2026-08-24)
 
 ### Feat
