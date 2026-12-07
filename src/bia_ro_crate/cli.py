@@ -56,15 +56,16 @@ def validate_ro_crate(
         ValidationProfile | None,
         typer.Option(help="Optional profile to apply after base validation."),
     ] = None,
+    log_limit: Annotated[int, typer.Option(help="How many issues to log in the response of the CLI before switching to a summary count.")] = 10
 ):
     if crate_path.is_file():
         crate_path = crate_path.parent
 
     if report_json:
-        report = bia_roc_validation(crate_path, "report", profile=profile)
+        report = bia_roc_validation(crate_path, "report", profile=profile, issue_log_count=log_limit)
         print(json.dumps(report, indent=2))
     else:
-        bia_roc_validation(crate_path, profile=profile)
+        bia_roc_validation(crate_path, profile=profile, issue_log_count=log_limit)
 
 
 @bia_ro_crate.command("generate-context")
