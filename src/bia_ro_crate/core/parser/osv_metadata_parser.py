@@ -28,7 +28,9 @@ class OSVMetadataParser(FileListParser):
         ro_crate_metadata: BIAROCrateMetadata,
         *,
         context: dict | None = None,
+        check_file_paths: bool = False,
     ) -> None:
+        self.check_file_paths = check_file_paths
 
         multivalued_properties_key = "multivalued_properties"
         if context and multivalued_properties_key in context:

@@ -37,7 +37,7 @@ def test_unexpected_profile_failure_propagates(tmp_path, monkeypatch, mode):
         parser._result = object()
 
     class BrokenChecks:
-        def __init__(self, _submission):
+        def __init__(self, _submission, *, check_file_paths=False):
             pass
 
         def run(self):
@@ -82,7 +82,7 @@ def test_profile_validation_error_is_reported_or_exits(tmp_path, monkeypatch):
         parser._result = object()
 
     class InvalidProfile:
-        def __init__(self, _submission):
+        def __init__(self, _submission, *, check_file_paths=False):
             pass
 
         def run(self):

@@ -103,6 +103,8 @@ The profile does not impose an allow-list on `type` values. Please use `http://b
 
 Base checks include uniqueness of file paths and validation of recognized references to metadata entities and other file-list rows. They check dataset references that are supplied; the additional v0 check ensures that each dataset is represented by at least one row.
 
+Optional file-path checks can be enabled with `--check-file-paths` or the Python API's `check_file_paths=True`. They check characters and containment and, for this profile, reject directory paths ending in `/`. They do not check files on disk or resolve symlinks.
+
 File-list columns must not use `associatedImageAcquisitionProtocol`, `associatedAnnotationMethod` or `associatedSubject`; specify those associations on the dataset instead. When a row supplies an `associatedBiologicalEntity`, `associatedImagingPreparationProtocol`, `associatedProtocol` or `associatedCreationProcess` value, its dataset must also reference that value. Source images are excluded from this dataset-membership check and are validated separately below.
 
 For `associatedBiologicalEntity` and `associatedImagingPreparationProtocol`, if the column is present and a row's dataset has that association, the row must have a non-empty value. These checks use the columns' `propertyUrl`, irrespective of their names. A present file-list column will override the dataset value, including when a cell is empty.

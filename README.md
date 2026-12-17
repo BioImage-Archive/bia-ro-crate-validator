@@ -191,6 +191,17 @@ bia-ro-crate validate PATH --profile bia-submission-v0
 bia-ro-crate validate PATH --profile bia-submission-v0 --report-json
 ```
 
+File-path character and containment checks are optional and disabled by default.
+Enable them with `--check-file-paths`. With the submission profile selected,
+this also rejects directory paths ending in `/`:
+
+```shell
+bia-ro-crate validate PATH --profile bia-submission-v0 --check-file-paths
+```
+
+In Python, pass `check_file_paths=True` to `bia_roc_validation` or `ROCrateParser`.
+These checks operate on path text; they do not inspect files or resolve symlinks.
+
 See the [BIA submission profile v0](docs/profiles/bia-submission-v0.md) for the
 human-readable requirements and the scope of the implemented checks.
 

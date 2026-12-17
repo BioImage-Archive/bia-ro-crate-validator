@@ -27,12 +27,15 @@ class SubmissionChecks:
         str(BIA.associatedImagingPreparationProtocol)
     }
 
-    def __init__(self, submission: BIASubmissionMetadata):
+    def __init__(
+        self, submission: BIASubmissionMetadata, *, check_file_paths: bool = False
+    ):
         self.metadata = submission.metadata
         self.file_list = submission.file_list
         self.objects = self.metadata.get_object_lookup()
         self.by_type = self.metadata.get_objects_by_type()
         self.issues: list[ValidationError] = []
+        self.check_file_paths = check_file_paths
 
     def issue(self, message, entity=None, severity=Severity.ERROR):
         self.issues.append(
@@ -337,7 +340,7 @@ class SubmissionChecks:
     def check_file_list(self):
         file_list = self.file_list
         path_column = file_list.get_column_id_by_property(str(BIA.filePath))
-        if path_column is not None:
+        if self.check_file_paths and path_column is not None:
             column_name = file_list.schema[path_column].columnName
             for row_number, path in enumerate(file_list.data[path_column], start=2):
                 if isinstance(path, str) and path.endswith("/"):
