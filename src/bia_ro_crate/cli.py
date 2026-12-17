@@ -56,15 +56,25 @@ def validate_ro_crate(
         ValidationProfile | None,
         typer.Option(help="Optional profile to apply after base validation."),
     ] = None,
+    check_file_paths: Annotated[
+        bool,
+        typer.Option(
+            help="Check file-path characters and containment; the submission profile also rejects directory paths."
+        ),
+    ] = False,
 ):
     if crate_path.is_file():
         crate_path = crate_path.parent
 
     if report_json:
-        report = bia_roc_validation(crate_path, "report", profile=profile)
+        report = bia_roc_validation(
+            crate_path, "report", profile=profile, check_file_paths=check_file_paths
+        )
         print(json.dumps(report, indent=2))
     else:
-        bia_roc_validation(crate_path, profile=profile)
+        bia_roc_validation(
+            crate_path, profile=profile, check_file_paths=check_file_paths
+        )
 
 
 @bia_ro_crate.command("generate-context")
