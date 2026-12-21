@@ -1016,7 +1016,7 @@ def test_directory_path_is_only_rejected_by_submission_profile(typical_profile_c
         crate, "report", profile="bia-submission-v0"
     )
     profile_report = bia_roc_validation(
-        crate, "report", profile="bia-submission-v0", check_file_paths=True
+        crate, "report", profile="bia-submission-v0", check_file_path_characters=True
     )
 
     assert not base_report["issues"]["ERROR"]

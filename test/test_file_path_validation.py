@@ -14,25 +14,14 @@ def file_path_issues():
         Path(__file__).parent
         / "validator/input_ro_crate/test_file_list_invalid_characters"
     )
-    parser = ROCrateParser(crate, check_file_paths=True)
+    parser = ROCrateParser(crate, check_file_path_characters=True)
     with pytest.raises(ExceptionGroup):
         parser.parse()
     return [issue for issue in parser.issues if "Invalid file path" in issue.message]
 
 
-def test_path_checks_are_disabled_by_default():
-    crate = (
-        Path(__file__).parent
-        / "validator/input_ro_crate/test_file_list_invalid_characters"
-    )
-    parser = ROCrateParser(crate)
-    parser.parse()
-    assert not [
-        issue for issue in parser.issues if "Invalid file path" in issue.message
-    ]
-
-
-def test_path_checks_can_be_enabled_through_cli():
+@pytest.mark.parametrize("enabled, expected_exit_code", [(False, 0), (True, 1)])
+def test_path_checks_can_be_enabled_through_cli(enabled, expected_exit_code):
     from typer.testing import CliRunner
     from bia_ro_crate.cli import bia_ro_crate
 
@@ -40,14 +29,11 @@ def test_path_checks_can_be_enabled_through_cli():
         Path(__file__).parent
         / "validator/input_ro_crate/test_file_list_invalid_characters"
     )
-    runner = CliRunner()
-    assert runner.invoke(bia_ro_crate, ["validate", str(crate)]).exit_code == 0
-    assert (
-        runner.invoke(
-            bia_ro_crate, ["validate", str(crate), "--check-file-paths"]
-        ).exit_code
-        == 1
-    )
+    arguments = ["validate", str(crate)]
+    if enabled:
+        arguments.append("--check-file-path-characters")
+    result = CliRunner().invoke(bia_ro_crate, arguments)
+    assert result.exit_code == expected_exit_code
 
 
 @pytest.mark.parametrize("enabled", [False, True])
@@ -58,7 +44,7 @@ def test_python_api_applies_optional_path_checks(enabled):
         Path(__file__).parent
         / "validator/input_ro_crate/test_file_list_invalid_characters"
     )
-    report = bia_roc_validation(crate, "report", check_file_paths=enabled)
+    report = bia_roc_validation(crate, "report", check_file_path_characters=enabled)
     path_errors = [
         issue
         for issue in report["issues"]["ERROR"]
@@ -74,7 +60,7 @@ def test_duplicate_file_paths_are_always_rejected(enabled):
     crate = (
         Path(__file__).parent / "validator/input_ro_crate/test_file_list_duplicate_path"
     )
-    report = bia_roc_validation(crate, "report", check_file_paths=enabled)
+    report = bia_roc_validation(crate, "report", check_file_path_characters=enabled)
     assert any(
         "multiple references to the same file path" in issue["message"]
         for issue in report["issues"]["ERROR"]
