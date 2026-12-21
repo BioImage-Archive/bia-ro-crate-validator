@@ -1,3 +1,24 @@
+## 0.5.0 (2026-12-21)
+
+### BREAKING CHANGE
+
+- File-path character and containment checks are disabled
+by default. Pass --check-file-path-characters or check_file_path_characters=True to enable
+them. The submission-profile directory-path check is also controlled by
+this option.
+- File-path character and containment checks are disabled by
+default. Pass --check-file-paths or check_file_paths=True to enable them.
+The submission-profile directory-path check is also controlled by this option.
+
+### Feat
+
+- **validator**: make file-path checks optional (#28)
+- **validator**: make file-path checks optional
+
+### Fix
+
+- applied suggested changes to parameter name and tests
+
 ## 0.4.0 (2026-12-02)
 
 ### BREAKING CHANGE
