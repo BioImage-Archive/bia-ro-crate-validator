@@ -52,10 +52,14 @@ def bia_roc_validation(
     ro_crate_directory: Path,
     validation_mode: ValidationResponseMode = ValidationResponseMode.error,
     profile: ValidationProfile | str | None = None,
+    *,
+    check_file_path_characters: bool = False,
 ):
     if profile is not None:
         profile = ValidationProfile(profile)
-    ro_crate_parser = ROCrateParser(ro_crate_directory)
+    ro_crate_parser = ROCrateParser(
+        ro_crate_directory, check_file_path_characters=check_file_path_characters
+    )
     profile_issues = []
     validation_failed = False
 
@@ -83,7 +87,9 @@ def bia_roc_validation(
                 SubmissionChecks,
             )
 
-            profile_issues = SubmissionChecks(submission).run()
+            profile_issues = SubmissionChecks(
+                submission, check_file_path_characters=check_file_path_characters
+            ).run()
             validation_failed = any(
                 issue.severity >= Severity.ERROR for issue in profile_issues
             )

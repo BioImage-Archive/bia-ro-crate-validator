@@ -1012,9 +1012,18 @@ def test_directory_path_is_only_rejected_by_submission_profile(typical_profile_c
     path.write_text("\n".join(lines) + "\n")
 
     base_report = bia_roc_validation(crate, "report")
-    profile_report = bia_roc_validation(crate, "report", profile="bia-submission-v0")
+    default_profile_report = bia_roc_validation(
+        crate, "report", profile="bia-submission-v0"
+    )
+    profile_report = bia_roc_validation(
+        crate, "report", profile="bia-submission-v0", check_file_path_characters=True
+    )
 
     assert not base_report["issues"]["ERROR"]
+    assert not any(
+        "file path must not be a directory" in issue["message"]
+        for issue in default_profile_report["issues"]["ERROR"]
+    )
     directory_errors = [
         issue
         for issue in profile_report["issues"]["ERROR"]

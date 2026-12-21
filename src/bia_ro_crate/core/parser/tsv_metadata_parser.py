@@ -19,8 +19,9 @@ class TSVMetadataParser(OSVMetadataParser):
             converters={file_path_column: lambda value: value},
         )
 
-        self._validate_file_path_containment(data, columns)
-        self._validate_file_path_characters(data, columns)
+        if self.check_file_path_characters:
+            self._validate_file_path_containment(data, columns)
+            self._validate_file_path_characters(data, columns)
         self._validate_unique_file_paths(data, columns)
 
         self._expand_list_columns(data, columns)

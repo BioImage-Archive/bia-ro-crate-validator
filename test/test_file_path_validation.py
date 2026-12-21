@@ -14,10 +14,57 @@ def file_path_issues():
         Path(__file__).parent
         / "validator/input_ro_crate/test_file_list_invalid_characters"
     )
-    parser = ROCrateParser(crate)
+    parser = ROCrateParser(crate, check_file_path_characters=True)
     with pytest.raises(ExceptionGroup):
         parser.parse()
     return [issue for issue in parser.issues if "Invalid file path" in issue.message]
+
+
+@pytest.mark.parametrize("enabled, expected_exit_code", [(False, 0), (True, 1)])
+def test_path_checks_can_be_enabled_through_cli(enabled, expected_exit_code):
+    from typer.testing import CliRunner
+    from bia_ro_crate.cli import bia_ro_crate
+
+    crate = (
+        Path(__file__).parent
+        / "validator/input_ro_crate/test_file_list_invalid_characters"
+    )
+    arguments = ["validate", str(crate)]
+    if enabled:
+        arguments.append("--check-file-path-characters")
+    result = CliRunner().invoke(bia_ro_crate, arguments)
+    assert result.exit_code == expected_exit_code
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_python_api_applies_optional_path_checks(enabled):
+    from bia_ro_crate.validator import bia_roc_validation
+
+    crate = (
+        Path(__file__).parent
+        / "validator/input_ro_crate/test_file_list_invalid_characters"
+    )
+    report = bia_roc_validation(crate, "report", check_file_path_characters=enabled)
+    path_errors = [
+        issue
+        for issue in report["issues"]["ERROR"]
+        if "Invalid file path" in issue["message"]
+    ]
+    assert len(path_errors) == (6 if enabled else 0)
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_duplicate_file_paths_are_always_rejected(enabled):
+    from bia_ro_crate.validator import bia_roc_validation
+
+    crate = (
+        Path(__file__).parent / "validator/input_ro_crate/test_file_list_duplicate_path"
+    )
+    report = bia_roc_validation(crate, "report", check_file_path_characters=enabled)
+    assert any(
+        "multiple references to the same file path" in issue["message"]
+        for issue in report["issues"]["ERROR"]
+    )
 
 
 @pytest.mark.parametrize(

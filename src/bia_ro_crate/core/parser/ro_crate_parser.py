@@ -16,6 +16,16 @@ from bia_ro_crate.core.validation.validation_error import ValidationError
 
 
 class ROCrateParser(Parser[BIASubmissionMetadata]):
+    def __init__(
+        self,
+        ro_crate_root: Path | str,
+        *,
+        context: dict | None = None,
+        check_file_path_characters: bool = False,
+    ) -> None:
+        super().__init__(ro_crate_root, context=context)
+        self.check_file_path_characters = check_file_path_characters
+
     def parse(self, target: Path | str | None = None) -> None:
         metadata_parser = JSONLDMetadataParser(self._ro_crate_root)
         try:
@@ -26,7 +36,9 @@ class ROCrateParser(Parser[BIASubmissionMetadata]):
         metadata = metadata_parser.result
 
         # TODO: Select a file list parser based on the declared file list format.
-        file_list_parser = TSVMetadataParser(metadata)
+        file_list_parser = TSVMetadataParser(
+            metadata, check_file_path_characters=self.check_file_path_characters
+        )
         try:
             file_list_parser.parse()
         finally:
